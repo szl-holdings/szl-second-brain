@@ -69,6 +69,15 @@ REVIEWED_INPUTS: dict[tuple[str, str, str], tuple[int, int, int]] = {
         '5123f626bde1306b04c0d3b908597ba8285c52253e225fe7928f0a071f616ded',
         'd63cb1e11373807362632cae45b51263eb97ecbc8168a2ea6af85958a3f74c86',
     ): (144, 10, 6),
+    # Hourly refresh 25723ada (PR #113): 7 of 8 git sources re-pinned (a11oy,
+    # forge, kernels, anatomy, nemo, ouroboros, science_forum), 48 rows added,
+    # 41 removed, 36 changed; research metadata unchanged. Structural handles
+    # only, never claim admission.
+    (
+        '25723adabbe8cfe80ef33f9e27d5b010af916fa49e5186768c3f62032e6b0862',
+        '78fe862f3a0dd5826414a22e3f65f89ed04958431800388bc54c0a653781a9ed',
+        'd63cb1e11373807362632cae45b51263eb97ecbc8168a2ea6af85958a3f74c86',
+    ): (151, 10, 6),
 }
 
 
