@@ -1,6 +1,6 @@
 {
   "candidate_count": 151,
-  "candidate_set_sha256": "25723adabbe8cfe80ef33f9e27d5b010af916fa49e5186768c3f62032e6b0862",
+  "candidate_set_sha256": "5535fe6d972842057b54fbb1f23f4c9706c1c200fb5e12a695d57247be5da8f7",
   "controller_content_access": "AUTHORIZED_CONTROLLER_ONLY",
   "execution_authority": "NONE",
   "lambda": "CONJECTURE_1",
@@ -83,11 +83,11 @@
     },
     {
       "candidate_count": 13,
-      "content_sha256": "1e9e77c4ccf8fc9d2a1a765f1e7bd72f373ddade93596aedf3949a8c12ff80fb",
+      "content_sha256": "4cd05c66f7ee2f466abc41a5d61ddb500f41f9711146fc5d2d74e0c83088a9a7",
       "parser": "markdown",
       "path": "README.md",
       "repository": "szl-holdings/szl-nemo",
-      "revision": "70f8659baab7ad69a9e6b1931f61d91aef4c6e96",
+      "revision": "d858bd0b1540be5b0b4355d54061aaa2ab39a255",
       "source_id": "nemo_witness"
     },
     {
@@ -130,6 +130,6 @@
     }
   ],
   "state": "REVIEW_REQUIRED",
-  "state_sha256": "827eb4491fd1f6dac067079b0ed32b1cc602b86bd40a5a52571828d779dbae55",
+  "state_sha256": "a10ba56ec34999e04c12d786838c268232935f281b9ae8e410e62bd18c88d605",
   "training_authority": "NONE"
 }
