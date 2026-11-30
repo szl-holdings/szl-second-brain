@@ -1,7 +1,7 @@
 {
   "schema": "szl.second-brain.frontier-projection-review/v1",
   "snapshot_revision": "7d3f40f34a6a90f90f1a6c2241ffff8bf7c555f4",
-  "base_revision": "edb96565c3b25da03550c6f87663f6fa0d90c095",
+  "base_revision": "edb96565c3b25da03550c6f87663b6fa0d90c095",
   "review_scope": "STRUCTURAL_HANDLES_ONLY_NOT_CLAIM_OR_PUBLICATION_APPROVAL",
   "source_sha256": [
     "25723adabbe8cfe80ef33f9e27d5b010af916fa49e5186768c3f62032e6b0862",

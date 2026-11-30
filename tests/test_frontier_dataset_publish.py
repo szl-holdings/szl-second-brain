@@ -323,7 +323,7 @@ def test_reviewed_ouroboros_projection_preserves_receipt_and_rights() -> None:
 
 def test_previous_reviewed_refresh_still_reproduces_at_its_snapshot() -> None:
     receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-3fb2cf2b.review.json").read_text(encoding="utf-8"))
-    data = source("edb96565c3b25da03550c6f87663f6fa0d90c095")  # main before the 25723ada refresh
+    data = source("edb96565c3b25da03550c6f87663b6fa0d90c095")  # main before the 25723ada refresh
     identity = tuple(publisher.sha256(data[path]) for path in publisher.SOURCE_PATHS)
     assert identity == tuple(receipt["source_sha256"])
     assert publisher.REVIEWED_INPUTS[identity] == (144, 10, 6)
