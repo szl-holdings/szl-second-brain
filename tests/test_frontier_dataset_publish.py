@@ -39,7 +39,7 @@ def test_publication_is_handle_only_and_binds_exact_source_bytes() -> None:
         "README.md", "publication.json",
     }
     handles = [json.loads(line) for line in output["frontier-handles.public.jsonl"].splitlines()]
-    assert len(handles) == 144
+    assert len(handles) == 151
     assert all(row["candidate_state"] == "DISCOVERED_REVIEW_REQUIRED" for row in handles)
     assert all(row["contentAccess"] == "HANDLES_ONLY" for row in handles)
     assert all("content" not in row and "provenance" not in row for row in handles)
@@ -191,7 +191,7 @@ def test_self_consistent_same_count_change_remains_unreviewed() -> None:
     }))
     data[publisher.SOURCE_PATHS[1]] = publisher.canonical_bytes(state) + b"\n"
     publisher.FrontierIndex._validate(state, rows)
-    assert len(rows) == 144
+    assert len(rows) == 151
     with pytest.raises(publisher.PublicationError, match="source set has not been reviewed"):
         render(data)
 
@@ -199,9 +199,9 @@ def test_self_consistent_same_count_change_remains_unreviewed() -> None:
 def test_public_card_counts_match_the_projected_handles() -> None:
     output = render(source())
     card = output["README.md"].decode()
-    assert "Inspect 144 attributed" in card
-    assert "**144 attributed candidates" in card
-    assert "| 138 Git-sourced candidates" in card
+    assert "Inspect 151 attributed" in card
+    assert "**151 attributed candidates" in card
+    assert "| 145 Git-sourced candidates" in card
     assert "__CANDIDATE_COUNT__" not in card
     assert "__DETAIL_CANDIDATE_COUNT__" not in card
     assert "__GIT_CANDIDATE_COUNT__" not in card
@@ -222,25 +222,25 @@ def test_missing_or_duplicate_card_count_marker_is_rejected(marker: str) -> None
 
 def test_legacy_and_current_source_policies_remain_distinct() -> None:
     receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-efa7bddf.review.json").read_text(encoding="utf-8"))
-    assert len(publisher.REVIEWED_INPUTS) == len(receipt["historical_inputs"]) + 3
+    assert len(publisher.REVIEWED_INPUTS) == len(receipt["historical_inputs"]) + 4
     for historical in receipt["historical_inputs"]:
         assert publisher.REVIEWED_INPUTS[tuple(historical["source_sha256"])] == tuple(historical["counts"])
-    assert set(publisher.REVIEWED_INPUTS.values()) == {(137, 10, 6), (141, 10, 6), (144, 10, 6)}
+    assert set(publisher.REVIEWED_INPUTS.values()) == {(137, 10, 6), (141, 10, 6), (144, 10, 6), (151, 10, 6)}
     assert all(len(identities) == 3 and all(len(digest) == 64 for digest in identities)
                for identities in publisher.REVIEWED_INPUTS)
 
 
 def test_reviewed_refresh_preserves_exact_handles_sources_and_rights() -> None:
-    receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-3fb2cf2b.review.json").read_text(encoding="utf-8"))
+    receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-25723ada.review.json").read_text(encoding="utf-8"))
     data = source()
     identity = tuple(publisher.sha256(data[path]) for path in publisher.SOURCE_PATHS)
     assert identity == tuple(receipt["source_sha256"])
-    assert publisher.REVIEWED_INPUTS[identity] == (144, 10, 6)
+    assert publisher.REVIEWED_INPUTS[identity] == (151, 10, 6)
     output = render(data)
     handles_bytes = output["frontier-handles.public.jsonl"]
     assert publisher.sha256(handles_bytes) == receipt["handles_sha256"]
     handles = [json.loads(line) for line in handles_bytes.splitlines()]
-    assert len(handles) == receipt["candidate_count"] == 144
+    assert len(handles) == receipt["candidate_count"] == 151
     assert all(handle["candidate_state"] == "DISCOVERED_REVIEW_REQUIRED" for handle in handles)
     assert all(handle["contentAccess"] == "HANDLES_ONLY" for handle in handles)
     assert all("content" not in handle and "provenance" not in handle for handle in handles)
@@ -322,8 +322,8 @@ def test_reviewed_ouroboros_projection_preserves_receipt_and_rights() -> None:
 
 
 def test_previous_reviewed_refresh_still_reproduces_at_its_snapshot() -> None:
-    receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-7b8766cb.review.json").read_text(encoding="utf-8"))
-    data = source("138208a6cc96948c9c9cdce28a45f005a18fce4a")  # main before the 3fb2cf2b refresh
+    receipt = json.loads((ROOT / "tests/fixtures/frontier-projection-3fb2cf2b.review.json").read_text(encoding="utf-8"))
+    data = source("edb96565c3b25da03550c6f87663b6fa0d90c095")  # main before the 25723ada refresh
     identity = tuple(publisher.sha256(data[path]) for path in publisher.SOURCE_PATHS)
     assert identity == tuple(receipt["source_sha256"])
     assert publisher.REVIEWED_INPUTS[identity] == (144, 10, 6)
