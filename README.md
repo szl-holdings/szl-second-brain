@@ -373,6 +373,9 @@ review_content = review_hydrator.hydrate(
 
 ## Public surfaces
 
+The table describes the application built from this repository. The installed
+wheel and the hosted Space have separate verification records.
+
 | Surface | Contract |
 |---|---|
 | `GET /health` | Base 575-chunk index state |
@@ -386,13 +389,23 @@ review_content = review_hydrator.hydrate(
 | `GET /api/v1/frontier-handles?q=` | Handles-only review-candidate search |
 | `GET /api/v1/anatomy-feed` | Read-only Brain/formula/quant/Ouroboros feed for Living Anatomy |
 
-GitHub is the source of truth; the Hugging Face Space is a deployed public
-surface. Apache-2.0. Doctrine v11.
+### Standalone Space readback
 
-On Hugging Face, this repository's Space is
-[SZLHOLDINGS/szl-second-brain](https://huggingface.co/spaces/SZLHOLDINGS/szl-second-brain);
-the estate's models, datasets and Spaces are published under the
-[SZLHOLDINGS](https://huggingface.co/SZLHOLDINGS) org.
+On December 1, 2026 (UTC), six public GET requests to the prefixed Space
+returned HTTP 200: health, retrieval capabilities, frontier status, frontier
+handles, hybrid retrieval and the Anatomy feed. Health reported 575 chunks.
+Frontier status reported 10 sources, 144 candidates, handles-only access and
+no execution or training authority. [Space at the observed revision](https://huggingface.co/spaces/SZLHOLDINGS/szl-second-brain/tree/5c3b7e3c8b33ea0002403e3b452c84bd39bbde29).
+
+The repository's parity check compared 54 required files at that Space revision
+with GitHub commit `06e5bff`. It found 45 matching blobs, six changed blobs
+and three missing files. The Space also contained 13 paths outside the source
+manifest. Deployment of this GitHub revision remains unverified. The separate
+unprefixed target in issue #16 still needs its own publisher receipt and
+source-bound runtime check. [Source revision](https://github.com/szl-holdings/szl-second-brain/tree/06e5bff9616f7be5804651767acefbc05a3890a8) · [Publication issue](https://github.com/szl-holdings/szl-second-brain/issues/16).
+
+GitHub is the source of truth. Apache-2.0. Doctrine v11. The estate publishes
+models, datasets and Spaces under the [SZLHOLDINGS organization](https://huggingface.co/SZLHOLDINGS).
 
 ## Lutar evidence lineage
 
