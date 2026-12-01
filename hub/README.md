@@ -37,7 +37,7 @@ szl:
 
 `KANCHAY` · Doctrine v11 · Lean `749/14/163` · Λ = Conjecture 1 (advisory) · [a-11-oy.com](https://a-11-oy.com)
 
-*Formerly published as `SZL-Khipu-1.5B-BrainNavigator` — same weights, renamed to the flagship line. All old links redirect.*
+*The historical receipts name `SZL-Khipu-1.5B-BrainNavigator`. Whether the weights in that run match the current upload remains unverified. [Forge model card](https://github.com/szl-holdings/szl-forge/blob/6e15ff9a69ae6d1934e6444c8a54b30ae152754e/khipu/card/README.md#L117-L118).*
 
 
 **A compact 1.5B model for governed agent navigation.**
@@ -88,7 +88,7 @@ Canonical GitHub: [`szl-holdings/szl-forge`](https://github.com/szl-holdings/szl
   <a href="https://huggingface.co/SZLHOLDINGS/SZL-Khipu-1.5B-GGUF"><img src="https://img.shields.io/badge/quants-GGUF%20available-d7b96b?style=flat-square" alt="quants"></a>
 </p>
 
-> 🧩 **GGUF quants now available:** [SZL-Khipu-1.5B-GGUF](https://huggingface.co/SZLHOLDINGS/SZL-Khipu-1.5B-GGUF) — Q4_K_M · Q5_K_M · Q8_0 · F16, Ollama-ready (`ollama run hf.co/SZLHOLDINGS/SZL-Khipu-1.5B-GGUF:Q4_K_M`). The signed receipts travel with the quants.
+> 🧩 **GGUF quants now available:** [SZL-Khipu-1.5B-GGUF](https://huggingface.co/SZLHOLDINGS/SZL-Khipu-1.5B-GGUF) — Q4_K_M · Q5_K_M · Q8_0 · F16, Ollama-ready (`ollama run hf.co/SZLHOLDINGS/SZL-Khipu-1.5B-GGUF:Q4_K_M`). The parent model receipts document its training and evaluation. An owner-signed receipt covering the exact GGUF file bytes is still outstanding. [GGUF provenance](https://github.com/szl-holdings/szl-forge/blob/6e15ff9a69ae6d1934e6444c8a54b30ae152754e/khipu-gguf/card/README.md#L75-L77).
 
 
 <!--
@@ -132,7 +132,7 @@ Derived from `training_receipt.signed.json` + `eval_receipt.signed.json` (keyId 
 | eval→training chain | `trainingReceiptSha256` = sha256(training canonical) ✓ |
 | uploaded weights | `model.safetensors` 3.09 GB · sha256 `6f9f5b9df2a877c999e33faf542dc6e62ce63f4a2bf6b358fc48a4b6b113c3c9` (LFS oid — publicly checkable) |
 | uploaded adapter | `adapter/adapter_model.safetensors` 148 MB · sha256 `0a71b3a28b9f77ca3651f38c8caa1e34121934f5584dae24454d4c6eea823a66` |
-| signed artifact pins | `weightsArtifactSha256` / `adapterSha256` in the training receipt hash the artifact form the forge kit produced on owner metal (e.g. the served GGUF), not these safetensors bytes — they attest provenance at signing time and are only re-computable where the model was forged |
+| signed artifact pins | The historical receipt records `weightsArtifactSha256` and `adapterSha256`. The documented Forge algorithm hashes sorted safetensors filenames and file bytes. The receipt omits the algorithm revision used in that run. Binding the signed run to the currently uploaded tensors or a particular GGUF requires further evidence. [Forge artifact pins](https://github.com/szl-holdings/szl-forge/blob/6e15ff9a69ae6d1934e6444c8a54b30ae152754e/khipu/card/README.md#L182). |
 
 Raw counts are the receipt-bound values. Derived rates are 100% plan validity (11/11), 80% grounding (4/5), and 33.3% abstention correctness (2/6); the small denominators and owner-run synthetic harness make them preliminary. The 2/6 abstention result is a visible release blocker for autonomous or high-stakes use. No deployed Alloy endpoint status is asserted by this card.
 
@@ -495,11 +495,10 @@ third-party benchmark, external key pin, or production deployment is claimed.
 
 ## Files & provenance bindings
 
-- **Merged model weights** (`*.safetensors`) — the receipts' `weightsArtifactSha256`
-  is a deterministic digest over the sorted `*.safetensors` of the merge
-  (basename + bytes), reproducible with `sha256_safetensors_dir` in the forge kit.
-  This — **not** any GGUF — is the artifact the signed weights hash covers.
-- **LoRA adapter** (`*.safetensors`) — bound by `adapterSha256` the same way.
+- **Merged model and LoRA adapter** (`*.safetensors`) — the historical training
+  receipt records a digest for each. Reproducing those values requires the exact
+  inputs and hashing procedure used in that run. Equality with the current
+  uploads remains unverified.
 - `owner_pubkey.json`, `training_receipt.signed.json`, `eval_receipt.signed.json`,
   `khipu.schema.json` — the verifiable provenance bundle (committed post-forge).
 - Any `*.gguf` is a **derived** convenience for llama.cpp / Ollama and is **not**
@@ -512,9 +511,9 @@ third-party benchmark, external key pin, or production deployment is claimed.
   always returns the same bytes.
 - **Named tags are being added:** `v1.0.0` = 2026-07-14, the initial publish
   (weights + LoRA adapter + signed receipt bundle).
-- **GGUF quants are derived artifacts** of that release, produced from the
-  BrainNavigator weights; they are convenience builds and are not covered by the
-  signed weights hash.
+- **GGUF quants** list the BrainNavigator weights as their parent. The
+  quantization build has yet to be reproduced, and each GGUF file needs its own
+  signed digest to establish release identity.
 - **Prompt-template or card edits never change the weights.** Documentation and
   metadata revisions leave the model tensors byte-identical.
 
