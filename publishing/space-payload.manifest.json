@@ -29,6 +29,7 @@
     "second_brain/_data.py",
     "second_brain/admission.py",
     "second_brain/admission_runtime.py",
+    "second_brain/build_info.py",
     "second_brain/console.py",
     "second_brain/corpus.py",
     "second_brain/embedding_cache.py",

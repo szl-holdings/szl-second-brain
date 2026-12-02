@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from second_brain import __version__
+from second_brain.build_info import BuildInfoUnavailable, build_info
 from second_brain.console import render_console
 from second_brain.evidence_console import render_evidence
 from second_brain.evidence_graph import EvidenceGraphError, SCHEMA as GRAPH_SCHEMA, evidence_snapshot
@@ -45,6 +46,22 @@ async def retrieval_boundary(request: Request, exc: RetrievalBoundaryError) -> J
 def healthz() -> dict:
     """Platform liveness for the canonical Python web application."""
     return {"status": "ok", "service": "szl-second-brain", "version": __version__}
+
+
+@app.get("/api/v1/build-info")
+def build_info_api() -> JSONResponse:
+    """Expose explicit source identity without implying deploy readiness."""
+    try:
+        payload = build_info()
+    except BuildInfoUnavailable:
+        payload = {
+            "schema": "szl.second-brain.build-info/v1",
+            "state": "UNAVAILABLE",
+            "runtime_authority": "OBSERVATION_ONLY",
+            "provider_deployment_authorized": False,
+        }
+        return JSONResponse(payload, status_code=503, headers={"Cache-Control": "no-store"})
+    return JSONResponse(payload, status_code=200, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/readyz")
