@@ -1,4 +1,4 @@
 # Tested optional SDK versions; not a complete transitive lock.
-langgraph==1.2.24
-langchain-core==1.8.5
-nemo-relay[langgraph]==0.11.2
+langgraph==1.2.25
+langchain-core==1.9.0
+nemo-relay[langgraph]==0.11.3
