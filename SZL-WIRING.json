@@ -1,0 +1,77 @@
+{
+  "schema": "szl.wiring.v1",
+  "repository": "szl-holdings/szl-second-brain",
+  "classification": "PARTIAL",
+  "target": "WIRED",
+  "layers": {
+    "python_backend": {
+      "present": true,
+      "existing": [
+        "retrieval/memory service",
+        "Docker runtime"
+      ]
+    },
+    "frontend_adapter": {
+      "present": true,
+      "existing": [
+        "Hugging Face Space UI"
+      ],
+      "requirements": [
+        "public handles only",
+        "typed health/version display"
+      ]
+    },
+    "evidence_boundary": {
+      "present": true,
+      "existing": [
+        "governed chunks",
+        "public digests",
+        "review-gated memory projection"
+      ]
+    },
+    "ci_operations": {
+      "present": true,
+      "existing": [
+        "Docker/Space runtime"
+      ]
+    }
+  },
+  "quartet": {
+    "python": true,
+    "frontend": true,
+    "lean": false,
+    "rust": false,
+    "coq": false,
+    "rationale": "Second Brain is a Python retrieval Space; no native proof layer is introduced without a formal verification need."
+  },
+  "hf_alignment": {
+    "mapping_status": "EXPLICIT_MAPPING_REQUIRED",
+    "candidate_assets": [
+      "SZLHOLDINGS/szl-second-brain"
+    ],
+    "immutable_revision_required": true
+  },
+  "leader_study": [
+    {
+      "name": "Haystack",
+      "source": "https://github.com/deepset-ai/haystack",
+      "adoption": "Study composable retrieval pipelines."
+    },
+    {
+      "name": "OpenTelemetry",
+      "source": "https://opentelemetry.io/docs/",
+      "adoption": "Study trace and evidence lineage."
+    },
+    {
+      "name": "Hugging Face Hub",
+      "source": "https://huggingface.co/docs/hub/",
+      "adoption": "Study revision-bound public projection."
+    }
+  ],
+  "acceptance": [
+    "validate JSON manifest",
+    "run retrieval/public projection smoke",
+    "attach immutable GitHub/HF revision mapping"
+  ],
+  "rollback": "Delete manifest from branch."
+}
