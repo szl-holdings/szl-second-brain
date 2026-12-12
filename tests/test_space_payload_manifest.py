@@ -120,3 +120,27 @@ def test_readme_card_can_be_uploaded_without_rewriting_it() -> None:
     description = checker.card_fields(readme)["short_description"]
     assert "continuous" in description
     assert len(description) <= checker.CARD_DESCRIPTION_LIMIT
+
+
+def test_abstention_contract_modules_are_required_and_staged() -> None:
+    modules = {
+        "second_brain/abstain.py",
+        "second_brain/review_state.py",
+        "second_brain/risk_coverage.py",
+    }
+    include = checker.evaluate(ROOT)
+    assert modules <= include
+    required = checker.required_payload(
+        (ROOT / "Dockerfile").read_text(encoding="utf-8"),
+        checker.tracked_files(ROOT),
+    )
+    for module in modules:
+        missing, extra = checker.coverage_gap(required, include - {module})
+        assert missing == {module}
+        assert not extra
+    with tempfile.TemporaryDirectory() as raw:
+        destination = Path(raw) / "payload"
+        checker.stage_payload(ROOT, destination, include)
+        for module in modules:
+            assert (destination / module).read_bytes() == (ROOT / module).read_bytes()
+    assert checker.load_manifest(ROOT)["publish"] is False
