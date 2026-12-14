@@ -52,6 +52,10 @@ index is also [mirrored on Hugging Face at an exact revision](https://huggingfac
 that mirror does not grant training or promotion authority. An Anatomy source
 refresh and provider readback are separate release steps.
 
+## Scope and data boundary
+
+Clinical status, PHI and patient-data handling, and synthetic-only status are not stated and are UNKNOWN. The public projection contains 575 governed chunks. The private 9,464-node graph is not published, is not queried by this package, and is never admitted to gradients. The index is data, not model weights. Model-facing navigator handles omit `sourceId` and never expose text; the console never hydrates private content.
+
 ## Source-bound evidence graph and optional agent-framework adapters
 `/evidence` is a server-rendered inspector over `/api/v1/evidence-graph`. Both
 use the same transaction projection, with typed public evidence handles, review
@@ -68,6 +72,14 @@ ownership, telemetry privacy and the remaining release gates.
 ## Python frontend and backend
 
 The primary page is a Python-rendered evidence console. Run it with:
+
+## What this is NOT
+
+- It does not publish or query the private 9,464-node graph.
+- The science-forum corpus pilot is not admitted to the 575-chunk retrieval corpus, model weights, or existing Hugging Face/Anatomy projections; its mirror does not grant training or promotion authority.
+- The `/evidence` view does not execute tools, replay proofs, expose the private graph, or configure a model.
+- `/readyz` qualifies only the public retrieval/review surface; dense retrieval, model generation, and production deployment remain separate checks.
+- Lambda uniqueness remains Conjecture 1.
 
 ```sh
 python -m pip install -e ".[test]"
