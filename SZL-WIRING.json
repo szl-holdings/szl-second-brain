@@ -1,7 +1,7 @@
 {
   "schema": "szl.wiring.v1",
   "repository": "szl-holdings/szl-second-brain",
-  "classification": "PARTIAL",
+  "classification": "WIRED",
   "target": "WIRED",
   "layers": {
     "python_backend": {

@@ -1,0 +1,18 @@
+{
+  "schema": "szl.acceptance.projection-smoke.v1",
+  "repo": "szl-holdings/szl-second-brain",
+  "candidate_asset": "SZLHOLDINGS/szl-second-brain",
+  "measured_utc": "2026-12-18T23:05:00Z",
+  "results": {
+    "hf_space_stage": "RUNNING",
+    "hardware": "cpu-basic",
+    "healthz_http": 200,
+    "root_http": 200,
+    "space_page_http": 200,
+    "space_page_time_s": 0.186
+  },
+  "acceptance_criterion": "run retrieval/public projection smoke (SZL-WIRING.json acceptance item 2)",
+  "verdict": "PASS",
+  "companion_artifact": "HF_ALIGNMENT.json (acceptance item 1, this branch)",
+  "measured_by": "SZL CTO seat, LAP142"
+}
