@@ -1,0 +1,14 @@
+{
+  "schema": "szl.hf-alignment.v1",
+  "repo": "szl-holdings/szl-second-brain",
+  "candidate_asset": "SZLHOLDINGS/szl-second-brain",
+  "mapping_captured_utc": "2026-12-18T22:30:00Z",
+  "github_default_branch": "main",
+  "github_revision": "fb4b68d66bb4290a322f6dca1111217b9c16109a",
+  "hf_space_revision": "ac48316b82a3e93b37b78fc683db09ce00e9bc02",
+  "hf_private": false,
+  "hf_last_modified": "2026-12-12T16:20:11Z",
+  "immutable_revision_required": true,
+  "note": "First LAP129 ruling-A acceptance artifact: the immutable GitHub/HF revision mapping required by SZL-WIRING.json hf_alignment. Mapping records the measured revisions at capture time; it does not claim the Space runtime is current with the GitHub head (HF last modified 2026-12-12, GitHub head moves). Acceptance criteria remaining: retrieval/public projection smoke.",
+  "captured_by": "vibe-cto seat via dc_e8b5 betterwithage 123470fe, LAP132"
+}
