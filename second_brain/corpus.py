@@ -18,6 +18,15 @@ class CorpusIntegrityError(ValueError):
     """An entire candidate generation is invalid; never skip a malformed row."""
 
 
+def _validate_utf8(value: str, field: str) -> None:
+    # JSON escapes can decode to lone surrogates even when the source bytes are
+    # valid UTF-8. Reject them before admitting metadata or hashing row text.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise CorpusIntegrityError("invalid corpus field encoding: " + field) from exc
+
+
 def strict_json(raw: str | bytes) -> Any:
     def pairs(items):
         result = {}
@@ -74,7 +83,9 @@ def load_corpus(path: Path, expected_sha256: str | None = None) -> Corpus:
     except UnicodeError as exc:
         raise CorpusIntegrityError("invalid corpus encoding") from exc
     rows, seen = [], set()
-    for line in text.splitlines():
+    # JSONL records use LF. Unicode line characters inside JSON strings are
+    # data; CRLF remains valid because JSON permits trailing CR whitespace.
+    for line in text.split("\n"):
         if not line.strip():
             continue
         value = strict_json(line)
@@ -84,12 +95,15 @@ def load_corpus(path: Path, expected_sha256: str | None = None) -> Corpus:
             field = value.get(key)
             if not isinstance(field, str) or not field.strip() or len(field) > maximum:
                 raise CorpusIntegrityError("invalid corpus field: " + key)
+            _validate_utf8(field, key)
         node_id = value["id"]
         if node_id in seen:
             raise CorpusIntegrityError("duplicate corpus node")
         source_id = value.get("sourceId")
         if source_id is not None and (not isinstance(source_id, str) or len(source_id) > 4096):
             raise CorpusIntegrityError("invalid source ID")
+        if source_id is not None:
+            _validate_utf8(source_id, "sourceId")
         declared = value.get("sha256")
         if (not isinstance(declared, str) or not SHA256.fullmatch(declared)
                 or hashlib.sha256(value["text"].encode("utf-8")).hexdigest() != declared):

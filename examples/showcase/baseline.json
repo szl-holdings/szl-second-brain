@@ -10,7 +10,7 @@
     "view.py": "2b9f05da770cef03e65186836e3e0b236c655997bbc4dbb34d6b37cdba72c1a9"
   },
   "reused_source_sha256": {
-    "second_brain/corpus.py": "1d2c86d0432b7e4b1b622d448a4d318c5b7ddfa9bf66ba9655546d039fe81bfa",
+    "second_brain/corpus.py": "408ff770caf9e7414a5267fd3b345fdfafeaec2d8fba16645180c52af58bc252",
     "second_brain/retrieve.py": "189e01fc036f91ae1086a71289170f9789eebd3c19386089c85c4450fe5a20c3",
     "second_brain/hybrid.py": "fd32d2f4cef937733b780c705b3a90a98b47d59225e09ede166764178adf2bd5"
   },
