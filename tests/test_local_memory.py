@@ -9,6 +9,7 @@ import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier, BrokenBarrierError
@@ -162,6 +163,69 @@ class LocalMemoryTests(unittest.TestCase):
               f"source DB+journal peak={source_peak_disk} bytes, "
               f"target DB+journal peak={target_peak_disk} bytes, "
               f"process peak RSS={after_rss} bytes, delta={max(0, after_rss-before_rss)} bytes")
+
+    def test_reimport_cannot_restore_text_after_rights_downgrade(self) -> None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "target.sqlite"
+            stream = io.StringIO()
+            with LocalMemory(path) as memory:
+                memory.upsert(fixture(1, text="rollbackmarker"))
+                memory.upsert(fixture(2, text="revokedmarker"))
+                memory.export_jsonl(stream)
+                memory.upsert(fixture(1, text="currentmarker"))
+                memory.upsert(fixture(2, rights="unknown"))
+            with LocalMemory(path) as memory:
+                before = io.StringIO()
+                memory.export_jsonl(before)
+                with self.assertRaisesRegex(ValueError, "explicit rights"):
+                    memory.import_jsonl(io.StringIO(stream.getvalue()))
+                after = io.StringIO()
+                memory.export_jsonl(after)
+                self.assertEqual(before.getvalue(), after.getvalue())
+                self.assertEqual(memory.search("revokedmarker"), [])
+                self.assertEqual(memory.search("rollbackmarker"), [])
+                self.assertEqual(len(memory.search("currentmarker")), 1)
+
+    def test_clearing_metadata_requires_explicit_fresh_controller_update(self) -> None:
+        with TemporaryDirectory() as directory, LocalMemory(Path(directory) / "m.db") as memory:
+            memory.upsert(fixture(4, rights="unknown"))
+            original = fixture(4, text="freshmarker")
+            newer = replace(original, observed_at="2026-10-03T00:00:01Z")
+            for value in (original, newer):
+                with self.assertRaisesRegex(ValueError, "explicit rights"):
+                    memory.upsert(value)
+            for when in ("2026-10-03T00:00:00Z", "2026-10-03T01:00:00+01:00",
+                         "2026-10-02T23:59:59Z"):
+                with self.assertRaisesRegex(ValueError, "newer observation"):
+                    memory.upsert(replace(original, observed_at=when), restore_rights=True)
+            with self.assertRaises(ValueError):
+                memory.upsert(newer, restore_rights=1)
+            self.assertEqual(memory.search("freshmarker"), [])
+            self.assertEqual(memory.upsert(newer, restore_rights=True), "updated")
+            self.assertEqual(len(memory.search("freshmarker")), 1)
+            self.assertEqual(memory.upsert(newer), "unchanged")
+
+    def test_metadata_replay_cannot_move_the_restore_boundary_back(self) -> None:
+        with TemporaryDirectory() as directory, LocalMemory(Path(directory) / "m.db") as memory:
+            held = fixture(4, rights="unknown")
+            memory.upsert(replace(held, observed_at="2026-10-04T00:00:00Z"))
+            with self.assertRaises(ValueError):
+                memory.upsert(held)
+            with self.assertRaises(ValueError):
+                memory.upsert(fixture(4), restore_rights=True)
+            self.assertEqual(memory.search("fluorescence"), [])
+
+    def test_future_import_is_not_a_rights_decision(self) -> None:
+        with TemporaryDirectory() as directory:
+            stream = io.StringIO()
+            with LocalMemory(Path(directory) / "source.db") as source:
+                source.upsert(replace(fixture(5), observed_at="2099-01-01T00:00:00Z"))
+                source.export_jsonl(stream)
+            with LocalMemory(Path(directory) / "target.db") as target:
+                target.upsert(fixture(5, rights="unknown"))
+                with self.assertRaisesRegex(ValueError, "explicit rights"):
+                    target.import_jsonl(io.StringIO(stream.getvalue()))
+                self.assertEqual(target.search("fluorescence"), [])
 
     def test_rights_downgrade_removes_content_from_search_and_export(self) -> None:
         with TemporaryDirectory() as directory, LocalMemory(Path(directory) / "memory.sqlite") as memory:

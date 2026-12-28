@@ -174,7 +174,7 @@ class LocalMemory:
     def __exit__(self, *_exc) -> None:
         self.close()
 
-    def _upsert(self, record: MemoryRecord) -> str:
+    def _upsert(self, record: MemoryRecord, *, restore_rights: bool = False) -> str:
         body, digest = _validated(record)
         values = (record.record_id, record.source_uri, record.source_revision,
                   record.title, record.observed_at, record.rights_status,
@@ -186,6 +186,16 @@ class LocalMemory:
         """, (record.record_id,)).fetchone()
         if previous is not None and tuple(previous) == values:
             return "unchanged"
+        if previous is not None and previous["rights_status"] == "unknown":
+            # A transfer replays observations. Only a trusted controller can
+            # make a new rights decision, under the same SQLite writer lock.
+            restoring = record.rights_status == "cleared"
+            if restoring and restore_rights is not True:
+                raise ValueError("explicit rights restoration required")
+            observed = datetime.fromisoformat(record.observed_at)
+            prior = datetime.fromisoformat(previous["observed_at"])
+            if observed < prior or (restoring and observed == prior):
+                raise ValueError("a newer observation is required to restore rights")
         if previous is None:
             if self.count() >= MAX_RECORDS:
                 raise MemoryLimitError("record limit reached")
@@ -203,13 +213,16 @@ class LocalMemory:
         """, values[1:] + values[:1])
         return "updated"
 
-    def upsert(self, record: MemoryRecord) -> str:
+    def upsert(self, record: MemoryRecord, *, restore_rights: bool = False) -> str:
+        """Store a controller observation. Imports never receive restoration authority."""
+        if type(restore_rights) is not bool:
+            raise ValueError("restore_rights must be a boolean")
         try:
             with self._db:
                 # Bind the capacity read and write under one SQLite writer lock.
                 if not self._db.in_transaction:
                     self._db.execute("BEGIN IMMEDIATE")
-                outcome = self._upsert(record)
+                outcome = self._upsert(record, restore_rights=restore_rights)
                 self._sample_storage()
             self._sample_storage()
             return outcome
