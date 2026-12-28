@@ -55,6 +55,19 @@ An empty store exports zero rows; importing empty output returns zero counts
 and leaves existing records intact. Import is additive and does not remove
 records absent from its input.
 
+An existing metadata-only record cannot regain text through JSONL import.
+A conflicting row rejects the whole transaction, even with a later timestamp.
+An older metadata update cannot move the observation time backwards while
+rights are unknown. To restore rights, the trusted controller must retain new
+permission evidence and call `upsert(record, restore_rights=True)` with a
+cleared record and a strictly later observation. The flag is a controller
+decision and must never be populated from an imported row.
+
+This rule applies to stable IDs still present in this database. A fresh
+database or a record removed by `delete` has no retained rights state.
+Keep a metadata-only record when continued refusal is required. The
+controller is responsible for handling independent copies and new IDs.
+
 This exchange is not a guaranteed full-store backup: a valid database may hold
 more JSONL than the 1 MiB transfer cap. Larger snapshots and chunked export are
 unsupported. Exported text needs the same access control as the database.
